@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streamboard</title>
+<meta name="description" content="What's streaming on each of your services, side by side.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://api.themoviedb.org">
+<link rel="preconnect" href="https://image.tmdb.org">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f5bd5'/%3E%3Crect x='6' y='8' width='5' height='16' rx='1.5' fill='white'/%3E%3Crect x='13.5' y='8' width='5' height='11' rx='1.5' fill='white'/%3E%3Crect x='21' y='8' width='5' height='14' rx='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3.5h12v17l-6-4.2-6 4.2z"/></symbol>
+  <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3.5h12v17l-6-4.2-6 4.2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="4" width="5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="4" width="4" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="brand-name">Streamboard</span>
+  </div>
+
+  <div class="seg" role="radiogroup" aria-label="Content type">
+    <button type="button" role="radio" data-type="movie" aria-checked="true">Movies</button>
+    <button type="button" role="radio" data-type="tv" aria-checked="false">TV</button>
+  </div>
+
+  <div class="search">
+    <svg class="search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search" type="search" placeholder="Search all services" autocomplete="off" spellcheck="false"
+           aria-label="Search titles" aria-controls="search-panel" aria-expanded="false">
+    <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    <div id="search-panel" class="search-panel" hidden></div>
+  </div>
+
+  <div class="filters">
+    <label class="select-wrap" title="Genre">
+      <span class="sr-only">Genre</span>
+      <select id="genre"><option value="">All genres</option></select>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="hide-seen">
+      <span>Hide seen</span>
+    </label>
+    <button type="button" class="btn" id="open-services">
+      <svg aria-hidden="true"><use href="#i-columns"/></svg><span>My services</span>
+    </button>
+    <button type="button" class="icon-btn" id="theme" aria-label="Theme: auto" title="Theme">
+      <svg aria-hidden="true"><use href="#i-auto"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="board" class="board" aria-label="Streaming services"></main>
+
+<!-- Shown instead of the board when no API key is available -->
+<section id="setup" class="setup" hidden>
+  <div class="setup-card">
+    <h1>Connect to TMDB</h1>
+    <p>Streamboard reads catalog data from The Movie Database. It needs a free, read-only TMDB API key.</p>
+    <ol>
+      <li>Create a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li>
+      <li>Open <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a> and copy the <b>API Key</b> or <b>API Read Access Token</b>.</li>
+      <li>Paste it below. It's stored only in this browser.</li>
+    </ol>
+    <form id="setup-form">
+      <input id="setup-key" type="text" placeholder="Paste TMDB API key or read access token" autocomplete="off" spellcheck="false" required>
+      <button class="btn btn-primary" type="submit">Save &amp; load</button>
+    </form>
+    <p id="setup-error" class="setup-error" role="alert" hidden></p>
+    <p class="muted small">Site owner? Put the key in <code>config.js</code> so visitors skip this step. See the README for the tradeoff.</p>
+  </div>
+</section>
+
+<footer class="attribution">
+  <a class="tmdb" href="https://www.themoviedb.org/" target="_blank" rel="noopener">
+    <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
+         alt="TMDB" width="64" height="9" onerror="this.replaceWith(document.createTextNode('TMDB'))">
+  </a>
+  <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+  <span>Streaming availability data provided by <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a>.</span>
+  <button type="button" class="link" id="change-key" hidden>API key</button>
+</footer>
+
+<!-- Title detail -->
+<dialog id="detail" class="sheet" aria-labelledby="detail-title">
+  <div class="sheet-body" id="detail-body"></div>
+</dialog>
+
+<!-- Service picker -->
+<dialog id="services" class="modal" aria-labelledby="services-title">
+  <form method="dialog" class="modal-inner">
+    <header class="modal-head">
+      <h2 id="services-title">Choose my services</h2>
+      <button class="icon-btn" value="cancel" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="modal-scroll">
+      <h3 class="eyebrow">Your columns <span class="muted" id="svc-count"></span></h3>
+      <ol id="svc-selected" class="svc-list"></ol>
+      <h3 class="eyebrow">Add a service</h3>
+      <input type="search" id="svc-filter" placeholder="Filter services" autocomplete="off">
+      <ul id="svc-all" class="svc-list svc-all"></ul>
+    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn" id="svc-reset">Reset to defaults</button>
+      <span class="spacer"></span>
+      <button class="btn" value="cancel">Cancel</button>
+      <button class="btn btn-primary" value="save" id="svc-save">Done</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
